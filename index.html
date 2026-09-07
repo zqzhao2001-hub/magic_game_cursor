@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>2026世界杯荣耀之路</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body { font-family: Arial, sans-serif; background: #1a1a2e; min-height: 100vh; color: #fff; overflow: hidden; }
+        
+        .page { display: none; min-height: 100vh; padding: 20px; }
+        .page.active { display: flex; flex-direction: column; }
+        
+        /* 主菜单 */
+        .menu-page { align-items: center; justify-content: center; background: linear-gradient(180deg, #0f3460, #1a1a2e); }
+        .game-logo { font-size: 32px; font-weight: bold; text-align: center; margin-bottom: 10px; color: #ffd700; }
+        .game-subtitle { color: #aaa; margin-bottom: 30px; }
+        .player-preview { width: 100px; height: 100px; background: #2d3436; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 50px; margin-bottom: 15px; border: 3px solid #ffd700; }
+        .player-info { text-align: center; margin-bottom: 20px; }
+        .player-name { font-size: 18px; color: #ffd700; }
+        .player-level { color: #aaa; font-size: 13px; }
+        .token-display { background: linear-gradient(90deg, #ffd700, #ffaa00); color: #000; padding: 10px 25px; border-radius: 20px; font-weight: bold; margin-bottom: 30px; }
+        .menu-buttons { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 260px; }
+        .menu-btn { padding: 16px 30px; font-size: 16px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; transition: transform 0.2s; }
+        .menu-btn:active { transform: scale(0.96); }
+        .menu-btn.primary { background: linear-gradient(90deg, #27ae60, #2ecc71); color: #fff; }
+        .menu-btn.gold { background: linear-gradient(90deg, #ffd700, #ffaa00); color: #000; }
+        .menu-btn.secondary { background: linear-gradient(90deg, #3498db, #2980b9); color: #fff; }
+
+        /* 通用页面头部 */
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; width: 100%; max-width: 400px; }
+        .back-btn { padding: 10px 20px; background: rgba(255,255,255,0.1); border: none; border-radius: 10px; color: #fff; cursor: pointer; }
+        .page-title { font-size: 20px; font-weight: bold; }
+        
+        /* 关卡选择 */
+        .levels-page { align-items: center; background: linear-gradient(180deg, #1a1a2e, #16213e); }
+        .levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; width: 100%; }
+        .level-card { aspect-ratio: 1; background: #2d3436; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; }
+        .level-card.unlocked { border-color: #27ae60; }
+        .level-card.unlocked:active { transform: scale(0.95); }
+        .level-card.locked { opacity: 0.4; cursor: not-allowed; }
+        .level-card.completed { border-color: #ffd700; background: #3d3d3d; }
+        .level-num { font-size: 28px; font-weight: bold; }
+        .level-stars { font-size: 12px; color: #ffd700; margin-top: 3px; }
+        .level-target { font-size: 10px; color: #aaa; margin-top: 3px; }
+
+        /* 升级页 */
+        .upgrade-page { align-items: center; background: linear-gradient(180deg, #1a1a2e, #16213e); }
+        .upgrade-list { width: 100%; max-width: 400px; }
+        .upgrade-card { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+        .upgrade-icon { width: 50px; height: 50px; background: #2d3436; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .upgrade-info { flex: 1; }
+        .upgrade-name { font-size: 14px; font-weight: bold; margin-bottom: 3px; }
+        .upgrade-desc { font-size: 11px; color: #aaa; margin-bottom: 6px; }
+        .upgrade-level { display: flex; gap: 3px; }
+        .upgrade-dot { width: 18px; height: 5px; background: #333; border-radius: 3px; }
+        .upgrade-dot.filled { background: #ffd700; }
+        .upgrade-btn { padding: 10px 15px; background: linear-gradient(90deg, #ffd700, #ffaa00); border: none; border-radius: 8px; color: #000; font-weight: bold; cursor: pointer; font-size: 11px; }
+        .upgrade-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* 阵营页 */
+        .faction-page { align-items: center; background: linear-gradient(180deg, #1a1a2e, #16213e); }
+        .faction-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 350px; width: 100%; max-height: 55vh; overflow-y: auto; }
+        .faction-card { background: rgba(255,255,255,0.05); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; border: 2px solid transparent; }
+        .faction-card.selected { border-color: #ffd700; background: rgba(255,215,0,0.1); }
+        .faction-flag { font-size: 28px; margin-bottom: 4px; }
+        .faction-name { font-size: 11px; }
+        .faction-confirm { margin-top: 20px; padding: 14px 45px; background: linear-gradient(90deg, #ffd700, #ffaa00); border: none; border-radius: 20px; color: #000; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .faction-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* 排行榜页 */
+        .rank-page { align-items: center; background: linear-gradient(180deg, #1a1a2e, #16213e); }
+        .rank-list { width: 100%; max-width: 400px; }
+        .rank-item { display: flex; align-items: center; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 8px; }
+        .rank-item.top1 { background: linear-gradient(90deg, rgba(255,215,0,0.2), transparent); }
+        .rank-item.top2 { background: linear-gradient(90deg, rgba(192,192,192,0.2), transparent); }
+        .rank-item.top3 { background: linear-gradient(90deg, rgba(205,127,50,0.2), transparent); }
+        .rank-pos { width: 30px; font-weight: bold; color: #ffd700; }
+        .rank-avatar { width: 36px; height: 36px; background: #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; }
+        .rank-info { flex: 1; }
+        .rank-name { font-size: 13px; font-weight: bold; }
+        .rank-country { font-size: 11px; color: #aaa; }
+        .rank-score { font-weight: bold; color: #ffd700; }
+
+        /* 游戏页 */
+        .game-page { padding: 0; background: #2d572c; position: relative; }
+        .game-hud { position: absolute; top: 0; left: 0; right: 0; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, rgba(0,0,0,0.7), transparent); z-index: 100; }
+        .hud-score { font-size: 22px; font-weight: bold; color: #ffd700; }
+        .hud-timer { font-size: 26px; font-weight: bold; }
+        .hud-timer.warning { color: #e74c3c; }
+        .hud-level { font-size: 11px; color: #aaa; text-align: center; }
+        .hud-target { font-size: 11px; color: #aaa; }
+        .pause-btn { width: 36px; height: 36px; background: rgba(255,255,255,0.2); border: none; border-radius: 8px; color: #fff; font-size: 16px; cursor: pointer; }
+
+        .game-field { position: absolute; top: 70px; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
+        .lanes-container { position: relative; width: 260px; height: 100%; }
+        .lanes { position: absolute; top: 0; left: 0; right: 0; bottom: 70px; display: flex; gap: 16px; }
+        .lane { flex: 1; background: rgba(255,255,255,0.05); border-radius: 8px; border: 2px solid rgba(255,255,255,0.1); }
+        .lane.active { background: rgba(255,255,255,0.1); border-color: rgba(255,215,0,0.3); }
+
+        .player { position: absolute; bottom: 15px; width: 46px; height: 46px; background: linear-gradient(180deg, #3498db, #2980b9); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; transition: left 0.12s; z-index: 50; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .player.left { left: 32px; }
+        .player.right { left: 168px; }
+        .player.shielded { box-shadow: 0 0 15px #2ecc71, 0 4px 12px rgba(0,0,0,0.3); }
+        .player.doubled { box-shadow: 0 0 15px #9b59b6, 0 4px 12px rgba(0,0,0,0.3); }
+
+        .event-item { position: absolute; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; border-radius: 50%; z-index: 30; }
+        .event-item.lane-0 { left: 32px; }
+        .event-item.lane-1 { left: 168px; }
+        .event-item.coin { background: radial-gradient(#ffd700, #ffaa00); }
+        .event-item.football { background: radial-gradient(#fff, #ccc); }
+        .event-item.clock { background: radial-gradient(#3498db, #2980b9); }
+        .event-item.star { background: radial-gradient(#9b59b6, #8e44ad); }
+        .event-item.shield { background: radial-gradient(#2ecc71, #27ae60); }
+        .event-item.banana { background: radial-gradient(#f1c40f, #f39c12); }
+        .event-item.redcard { background: radial-gradient(#e74c3c, #c0392b); }
+        .event-item.keeper { background: radial-gradient(#e67e22, #d35400); }
+
+        .collect-effect { position: absolute; font-size: 20px; font-weight: bold; color: #ffd700; pointer-events: none; z-index: 200; animation: popUp 0.6s ease-out forwards; }
+        .collect-effect.negative { color: #e74c3c; }
+        @keyframes popUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-40px); } }
+
+        .tap-zones { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; z-index: 80; }
+        .tap-zone { flex: 1; }
+
+        /* 弹窗 */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 500; }
+        .modal.active { display: flex; }
+        .modal-content { background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 20px; padding: 30px; text-align: center; max-width: 300px; width: 90%; border: 2px solid rgba(255,215,0,0.3); }
+        .modal-title { font-size: 24px; font-weight: bold; margin-bottom: 15px; }
+        .modal-title.win { color: #ffd700; }
+        .modal-title.lose { color: #e74c3c; }
+        .result-stats { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+        .stat-label { color: #aaa; }
+        .stat-value { font-weight: bold; color: #ffd700; }
+        .result-stars { font-size: 32px; margin-bottom: 15px; color: #ffd700; }
+        .modal-buttons { display: flex; flex-direction: column; gap: 8px; }
+        .modal-btn { padding: 12px 25px; border: none; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .modal-btn.primary { background: linear-gradient(90deg, #27ae60, #2ecc71); color: #fff; }
+        .modal-btn.secondary { background: rgba(255,255,255,0.1); color: #fff; }
+
+        .notification { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.9); padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 600; }
+    </style>
+</head>
+<body>
+    <div id="menu-page" class="page menu-page active">
+        <div class="game-logo">2026 世界杯<br>荣耀之路</div>
+        <div class="game-subtitle">为你的国家而战</div>
+        <div class="player-preview" id="menu-player-icon">*</div>
+        <div class="player-info">
+            <div class="player-name" id="menu-player-name">新手球员</div>
+            <div class="player-level" id="menu-player-level">Lv.1</div>
+        </div>
+        <div class="token-display" id="menu-tokens">0 WCGF</div>
+        <div class="menu-buttons">
+            <button class="menu-btn primary" id="btn-start">开始游戏</button>
+            <button class="menu-btn gold" id="btn-upgrade">升级球员</button>
+            <button class="menu-btn secondary" id="btn-faction">选择阵营</button>
+            <button class="menu-btn secondary" id="btn-rank">排行榜</button>
+        </div>
+    </div>
+
+    <div id="levels-page" class="page levels-page">
+        <div class="page-header">
+            <button class="back-btn" id="levels-back">返回</button>
+            <div class="page-title">选择关卡</div>
+            <div style="width:60px"></div>
+        </div>
+        <div class="levels-grid" id="levels-grid"></div>
+    </div>
+
+    <div id="upgrade-page" class="page upgrade-page">
+        <div class="page-header">
+            <button class="back-btn" id="upgrade-back">返回</button>
+            <div class="page-title">升级球员</div>
+            <div class="token-display" id="upgrade-tokens">0 WCGF</div>
+        </div>
+        <div class="upgrade-list" id="upgrade-list"></div>
+    </div>
+
+    <div id="faction-page" class="page faction-page">
+        <div class="page-header">
+            <button class="back-btn" id="faction-back">返回</button>
+            <div class="page-title">选择阵营</div>
+            <div style="width:60px"></div>
+        </div>
+        <div class="faction-grid" id="faction-grid"></div>
+        <button class="faction-confirm" id="faction-confirm" disabled>确认选择</button>
+    </div>
+
+    <div id="rank-page" class="page rank-page">
+        <div class="page-header">
+            <button class="back-btn" id="rank-back">返回</button>
+            <div class="page-title">排行榜</div>
+            <div style="width:60px"></div>
+        </div>
+        <div class="rank-list" id="rank-list"></div>
+    </div>
+
+    <div id="game-page" class="page game-page">
+        <div class="game-hud">
+            <div class="hud-score" id="hud-score">0</div>
+            <div style="text-align:center">
+                <div class="hud-timer" id="hud-timer">60</div>
+                <div class="hud-level" id="hud-level">第 1 关</div>
+            </div>
+            <div style="text-align:right">
+                <div class="hud-target" id="hud-target">目标: 300</div>
+                <button class="pause-btn" id="pause-btn">II</button>
+            </div>
+        </div>
+        <div class="game-field">
+            <div class="lanes-container" id="lanes-container">
+                <div class="lanes">
+                    <div class="lane active" id="lane-0"></div>
+                    <div class="lane" id="lane-1"></div>
+                </div>
+                <div class="player left" id="player">*</div>
+            </div>
+        </div>
+        <div class="tap-zones">
+            <div class="tap-zone" id="tap-left"></div>
+            <div class="tap-zone" id="tap-right"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="pause-modal">
+        <div class="modal-content">
+            <div class="modal-title">游戏暂停</div>
+            <div class="modal-buttons">
+                <button class="modal-btn primary" id="resume-btn">继续游戏</button>
+                <button class="modal-btn secondary" id="quit-btn">退出关卡</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <div class="modal-title" id="result-title">关卡完成!</div>
+            <div class="result-stars" id="result-stars">___</div>
+            <div class="result-stats">
+                <div class="stat-row"><span class="stat-label">得分</span><span class="stat-value" id="result-score">0</span></div>
+                <div class="stat-row"><span class="stat-label">目标</span><span class="stat-value" id="result-target">300</span></div>
+                <div class="stat-row"><span class="stat-label">获得代币</span><span class="stat-value" id="result-tokens">+0</span></div>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn primary" id="next-btn">下一关</button>
+                <button class="modal-btn secondary" id="retry-btn">重玩</button>
+                <button class="modal-btn secondary" id="exit-btn">返回</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// 数据
+const countries = [
+    {code:'CN',name:'中国',flag:'CN'},{code:'AR',name:'阿根廷',flag:'AR'},{code:'BR',name:'巴西',flag:'BR'},
+    {code:'DE',name:'德国',flag:'DE'},{code:'FR',name:'法国',flag:'FR'},{code:'ES',name:'西班牙',flag:'ES'},
+    {code:'EN',name:'英格兰',flag:'EN'},{code:'PT',name:'葡萄牙',flag:'PT'},{code:'NL',name:'荷兰',flag:'NL'},
+    {code:'IT',name:'意大利',flag:'IT'},{code:'JP',name:'日本',flag:'JP'},{code:'KR',name:'韩国',flag:'KR'},
+    {code:'US',name:'美国',flag:'US'},{code:'MX',name:'墨西哥',flag:'MX'},{code:'CA',name:'加拿大',flag:'CA'},
+    {code:'AU',name:'澳大利亚',flag:'AU'}
+];
+
+const levels = [
+    {id:1,time:60,target:300,speed:1.0,spawn:1500},
+    {id:2,time:60,target:500,speed:1.1,spawn:1400},
+    {id:3,time:75,target:800,speed:1.2,spawn:1300},
+    {id:4,time:75,target:1000,speed:1.3,spawn:1200},
+    {id:5,time:90,target:1500,speed:1.4,spawn:1100},
+    {id:6,time:90,target:2000,speed:1.5,spawn:1000}
+];
+
+const upgrades = [
+    {id:'quality',name:'球员品质',desc:'得分加成',max:5,costs:[100,300,600,1000,2000],bonus:[0,0.1,0.2,0.35,0.5,0.7]},
+    {id:'speed',name:'踢球速度',desc:'移动更快',max:5,costs:[80,200,450,800,1500],bonus:[0,0.05,0.1,0.15,0.2,0.25]},
+    {id:'luck',name:'运气值',desc:'好事件更多',max:5,costs:[120,350,700,1200,2200],bonus:[0,0.05,0.1,0.15,0.2,0.3]},
+    {id:'magnet',name:'磁铁范围',desc:'自动吸金币',max:5,costs:[150,400,800,1400,2500],bonus:[0,10,20,35,50,70]}
+];
+
+const eventTypes = [
+    {type:'coin',icon:'$',weight:40,score:10,effect:'score'},
+    {type:'football',icon:'o',weight:25,score:25,effect:'score'},
+    {type:'clock',icon:'+',weight:8,score:0,effect:'time',value:5},
+    {type:'star',icon:'*',weight:6,score:0,effect:'double',value:5000},
+    {type:'shield',icon:'#',weight:5,score:0,effect:'shield',value:8000},
+    {type:'banana',icon:'~',weight:10,score:-20,effect:'score'},
+    {type:'redcard',icon:'X',weight:3,score:0,effect:'time',value:-10},
+    {type:'keeper',icon:'@',weight:3,score:-50,effect:'score'}
+];
+
+// 状态
+let state = {tokens:0,faction:null,unlocked:1,stars:{},total:0,ups:{quality:0,speed:0,luck:0,magnet:0}};
+let game = {level:1,score:0,time:60,lane:0,running:false,paused:false,shield:false,double:false,events:[],intervals:[]};
+
+// 存储
+function load(){
+    try{
+        const s = localStorage.getItem('wcgf2');
+        if(s) state = {...state,...JSON.parse(s)};
+    }catch(e){}
+}
+function save(){
+    localStorage.setItem('wcgf2',JSON.stringify(state));
+}
+
+// 页面切换
+function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(id==='menu-page') updateMenu();
+    else if(id==='levels-page') renderLevels();
+    else if(id==='upgrade-page') renderUpgrades();
+    else if(id==='faction-page') renderFactions();
+    else if(id==='rank-page') renderRank();
+}
+
+// 主菜单
+function updateMenu(){
+    document.getElementById('menu-tokens').textContent = state.tokens + ' WCGF';
+    const names = ['新手球员','业余球员','职业球员','明星球员','世界级球员','传奇球王'];
+    document.getElementById('menu-player-name').textContent = names[state.ups.quality];
+    document.getElementById('menu-player-level').textContent = 'Lv.' + (state.ups.quality+1);
+}
+
+// 关卡
+function renderLevels(){
+    const grid = document.getElementById('levels-grid');
+    grid.innerHTML = levels.map((l,i)=>{
+        const unlocked = i+1 <= state.unlocked;
+        const stars = state.stars[l.id] || 0;
+        return `<div class="level-card ${unlocked?(stars>0?'completed':'unlocked'):'locked'}" data-level="${unlocked?l.id:0}">
+            ${unlocked?`<div class="level-num">${l.id}</div><div class="level-stars">${'*'.repeat(stars)}${'_'.repeat(3-stars)}</div><div class="level-target">目标:${l.target}</div>`
+            :`<div class="level-num">?</div><div class="level-target">未解锁</div>`}
+        </div>`;
+    }).join('');
+}
+
+// 升级
+function renderUpgrades(){
+    document.getElementById('upgrade-tokens').textContent = state.tokens + ' WCGF';
+    const icons = {quality:'*',speed:'>',luck:'?',magnet:'U'};
+    document.getElementById('upgrade-list').innerHTML = upgrades.map(u=>{
+        const lv = state.ups[u.id];
+        const cost = lv<u.max ? u.costs[lv] : null;
+        const can = cost && state.tokens >= cost;
+        return `<div class="upgrade-card">
+            <div class="upgrade-icon">${icons[u.id]}</div>
+            <div class="upgrade-info">
+                <div class="upgrade-name">${u.name}</div>
+                <div class="upgrade-desc">${u.desc}</div>
+                <div class="upgrade-level">${Array(u.max).fill(0).map((_,i)=>`<div class="upgrade-dot ${i<lv?'filled':''}"></div>`).join('')}</div>
+            </div>
+            <button class="upgrade-btn" data-up="${u.id}" ${can?'':'disabled'}>${cost?cost+' WCGF':'MAX'}</button>
+        </div>`;
+    }).join('');
+}
+
+// 阵营
+function renderFactions(){
+    document.getElementById('faction-grid').innerHTML = countries.map(c=>
+        `<div class="faction-card ${state.faction===c.code?'selected':''}" data-code="${c.code}">
+            <div class="faction-flag">[${c.flag}]</div>
+            <div class="faction-name">${c.name}</div>
+        </div>`
+    ).join('');
+    document.getElementById('faction-confirm').disabled = !state.faction;
+}
+
+// 排行榜
+function renderRank(){
+    const list = [{name:'足球大师',c:'巴西',s:99999},{name:'点球之神',c:'阿根廷',s:88888},{name:'黄金右脚',c:'德国',s:77777},
+        {name:'中场指挥官',c:'西班牙',s:66666},{name:'我',c:countries.find(x=>x.code===state.faction)?.name||'未选择',s:state.total}]
+        .sort((a,b)=>b.s-a.s);
+    document.getElementById('rank-list').innerHTML = list.map((p,i)=>
+        `<div class="rank-item ${i===0?'top1':i===1?'top2':i===2?'top3':''}">
+            <div class="rank-pos">${i+1}</div>
+            <div class="rank-avatar">${p.name==='我'?'*':'#'}</div>
+            <div class="rank-info"><div class="rank-name">${p.name}</div><div class="rank-country">${p.c}</div></div>
+            <div class="rank-score">${p.s}</div>
+        </div>`
+    ).join('');
+}
+
+// 游戏
+function startGame(levelId){
+    const level = levels.find(l=>l.id===levelId);
+    if(!level) return;
+    
+    game = {level:levelId,score:0,time:level.time,lane:0,running:true,paused:false,shield:false,double:false,events:[],intervals:[]};
+    
+    document.getElementById('hud-score').textContent = '0';
+    document.getElementById('hud-timer').textContent = level.time;
+    document.getElementById('hud-timer').classList.remove('warning');
+    document.getElementById('hud-level').textContent = '第 '+levelId+' 关';
+    document.getElementById('hud-target').textContent = '目标: '+level.target;
+    
+    const player = document.getElementById('player');
+    player.className = 'player left';
+    document.getElementById('lane-0').classList.add('active');
+    document.getElementById('lane-1').classList.remove('active');
+    
+    document.querySelectorAll('.event-item,.collect-effect').forEach(e=>e.remove());
+    
+    showPage('game-page');
+    
+    setTimeout(()=>{
+        const speedBonus = 1 + upgrades.find(u=>u.id==='speed').bonus[state.ups.speed];
+        const spawnRate = level.spawn / speedBonus;
+        
+        game.intervals.push(setInterval(()=>{
+            if(!game.paused && game.running) spawnEvent(level.speed * speedBonus);
+        }, spawnRate));
+        
+        game.intervals.push(setInterval(()=>{
+            if(!game.paused && game.running) moveEvents(level.speed * speedBonus);
+        }, 30));
+        
+        game.intervals.push(setInterval(()=>{
+            if(!game.paused && game.running){
+                game.time--;
+                document.getElementById('hud-timer').textContent = game.time;
+                if(game.time <= 10) document.getElementById('hud-timer').classList.add('warning');
+                if(game.time <= 0) endGame();
+            }
+        }, 1000));
+    }, 300);
+}
+
+function spawnEvent(speed){
+    const luckBonus = upgrades.find(u=>u.id==='luck').bonus[state.ups.luck];
+    let total = eventTypes.reduce((s,e)=>s+e.weight*(e.score>=0?1+luckBonus:1-luckBonus*0.5),0);
+    let r = Math.random() * total;
+    let sel = eventTypes[0];
+    for(const e of eventTypes){
+        r -= e.weight * (e.score>=0?1+luckBonus:1-luckBonus*0.5);
+        if(r<=0){sel=e;break;}
+    }
+    
+    const lane = Math.floor(Math.random()*2);
+    const item = document.createElement('div');
+    item.className = 'event-item '+sel.type+' lane-'+lane;
+    item.textContent = sel.icon;
+    item.dataset.type = sel.type;
+    item.dataset.lane = lane;
+    item.dataset.score = sel.score;
+    item.dataset.effect = sel.effect;
+    item.dataset.value = sel.value||0;
+    item.dataset.y = -50;
+    item.style.top = '-50px';
+    
+    document.getElementById('lanes-container').appendChild(item);
+    game.events.push(item);
+}
+
+function moveEvents(speed){
+    const magnetRange = upgrades.find(u=>u.id==='magnet').bonus[state.ups.magnet];
+    const playerY = 380;
+    const moveSpeed = 3.5 * speed;
+    
+    game.events = game.events.filter(item=>{
+        if(!item.parentElement) return false;
+        
+        let y = parseFloat(item.dataset.y) + moveSpeed;
+        item.dataset.y = y;
+        item.style.top = y + 'px';
+        
+        const lane = parseInt(item.dataset.lane);
+        
+        if(y > 500){item.remove();return false;}
+        
+        if(item.dataset.type==='coin' && magnetRange>0 && Math.abs(y-playerY)<magnetRange+50 && lane===game.lane){
+            collect(item,y);return false;
+        }
+        
+        if(lane===game.lane && y>=playerY-25 && y<=playerY+25){
+            collect(item,y);return false;
+        }
+        
+        return true;
+    });
+}
+
+function collect(item,y){
+    const effect = item.dataset.effect;
+    const value = parseInt(item.dataset.value)||0;
+    let score = parseInt(item.dataset.score)||0;
+    const lane = parseInt(item.dataset.lane);
+    
+    if(score<0 && game.shield){
+        showEffect('护盾!',lane,y,false);
+        item.remove();
+        return;
+    }
+    
+    const qualityBonus = 1 + upgrades.find(u=>u.id==='quality').bonus[state.ups.quality];
+    if(game.double && score>0) score *= 2;
+    score = Math.round(score * qualityBonus);
+    
+    if(effect==='score') game.score += score;
+    else if(effect==='time'){
+        game.time += value;
+        if(game.time<0) game.time = 0;
+        document.getElementById('hud-timer').textContent = game.time;
+    }
+    else if(effect==='shield'){
+        game.shield = true;
+        document.getElementById('player').classList.add('shielded');
+        setTimeout(()=>{game.shield=false;document.getElementById('player').classList.remove('shielded');},value);
+    }
+    else if(effect==='double'){
+        game.double = true;
+        document.getElementById('player').classList.add('doubled');
+        setTimeout(()=>{game.double=false;document.getElementById('player').classList.remove('doubled');},value);
+    }
+    
+    if(game.score<0) game.score = 0;
+    document.getElementById('hud-score').textContent = game.score;
+    
+    const txt = effect==='time'?(value>0?'+':'')+value+'s':effect==='shield'?'护盾!':effect==='double'?'双倍!':(score>=0?'+'+score:score);
+    showEffect(txt,lane,y,score<0);
+    
+    item.remove();
+}
+
+function showEffect(txt,lane,y,neg){
+    const e = document.createElement('div');
+    e.className = 'collect-effect'+(neg?' negative':'');
+    e.textContent = txt;
+    e.style.left = (lane===0?32:168)+'px';
+    e.style.top = y+'px';
+    document.getElementById('lanes-container').appendChild(e);
+    setTimeout(()=>e.remove(),600);
+}
+
+function switchLane(lane){
+    game.lane = lane;
+    const player = document.getElementById('player');
+    player.classList.remove('left','right');
+    player.classList.add(lane===0?'left':'right');
+    document.getElementById('lane-0').classList.toggle('active',lane===0);
+    document.getElementById('lane-1').classList.toggle('active',lane===1);
+}
+
+function pauseGame(){
+    if(!game.running) return;
+    game.paused = true;
+    document.getElementById('pause-modal').classList.add('active');
+}
+
+function resumeGame(){
+    game.paused = false;
+    document.getElementById('pause-modal').classList.remove('active');
+}
+
+function stopGame(){
+    game.running = false;
+    game.intervals.forEach(i=>clearInterval(i));
+    game.intervals = [];
+}
+
+function endGame(){
+    stopGame();
+    
+    const level = levels.find(l=>l.id===game.level);
+    const passed = game.score >= level.target;
+    
+    let stars = 0;
+    if(passed){
+        stars = 1;
+        if(game.score >= level.target*1.5) stars = 2;
+        if(game.score >= level.target*2) stars = 3;
+    }
+    
+    let reward = Math.floor(game.score/10);
+    if(passed) reward += 50*stars;
+    
+    state.tokens += reward;
+    state.total += game.score;
+    
+    if(passed){
+        if(!state.stars[game.level] || state.stars[game.level]<stars) state.stars[game.level] = stars;
+        if(game.level >= state.unlocked && game.level < levels.length) state.unlocked = game.level + 1;
+    }
+    
+    save();
+    
+    document.getElementById('result-title').textContent = passed?'关卡完成!':'未达标...';
+    document.getElementById('result-title').className = 'modal-title '+(passed?'win':'lose');
+    document.getElementById('result-stars').textContent = '*'.repeat(stars)+'_'.repeat(3-stars);
+    document.getElementById('result-score').textContent = game.score;
+    document.getElementById('result-target').textContent = level.target;
+    document.getElementById('result-tokens').textContent = '+'+reward+' WCGF';
+    document.getElementById('next-btn').style.display = (passed && game.level<levels.length)?'block':'none';
+    
+    document.getElementById('result-modal').classList.add('active');
+}
+
+function quitGame(){
+    stopGame();
+    document.getElementById('pause-modal').classList.remove('active');
+    document.getElementById('result-modal').classList.remove('active');
+    showPage('levels-page');
+}
+
+// 初始化
+document.addEventListener('DOMContentLoaded',function(){
+    load();
+    updateMenu();
+    
+    // 菜单按钮
+    document.getElementById('btn-start').addEventListener('click',function(){showPage('levels-page');});
+    document.getElementById('btn-upgrade').addEventListener('click',function(){showPage('upgrade-page');});
+    document.getElementById('btn-faction').addEventListener('click',function(){showPage('faction-page');});
+    document.getElementById('btn-rank').addEventListener('click',function(){showPage('rank-page');});
+    
+    // 返回按钮
+    document.getElementById('levels-back').addEventListener('click',function(){showPage('menu-page');});
+    document.getElementById('upgrade-back').addEventListener('click',function(){showPage('menu-page');});
+    document.getElementById('faction-back').addEventListener('click',function(){showPage('menu-page');});
+    document.getElementById('rank-back').addEventListener('click',function(){showPage('menu-page');});
+    
+    // 关卡选择
+    document.getElementById('levels-grid').addEventListener('click',function(e){
+        const card = e.target.closest('.level-card');
+        if(card && card.dataset.level && card.dataset.level!=='0'){
+            startGame(parseInt(card.dataset.level));
+        }
+    });
+    
+    // 升级
+    document.getElementById('upgrade-list').addEventListener('click',function(e){
+        const btn = e.target.closest('.upgrade-btn');
+        if(btn && !btn.disabled && btn.dataset.up){
+            const up = upgrades.find(u=>u.id===btn.dataset.up);
+            const lv = state.ups[up.id];
+            const cost = up.costs[lv];
+            if(state.tokens>=cost && lv<up.max){
+                state.tokens -= cost;
+                state.ups[up.id]++;
+                save();
+                renderUpgrades();
+            }
+        }
+    });
+    
+    // 阵营选择
+    document.getElementById('faction-grid').addEventListener('click',function(e){
+        const card = e.target.closest('.faction-card');
+        if(card && card.dataset.code){
+            state.faction = card.dataset.code;
+            renderFactions();
+        }
+    });
+    document.getElementById('faction-confirm').addEventListener('click',function(){
+        save();
+        showPage('menu-page');
+    });
+    
+    // 游戏控制
+    document.getElementById('tap-left').addEventListener('click',function(){switchLane(0);});
+    document.getElementById('tap-right').addEventListener('click',function(){switchLane(1);});
+    document.getElementById('pause-btn').addEventListener('click',pauseGame);
+    document.getElementById('resume-btn').addEventListener('click',resumeGame);
+    document.getElementById('quit-btn').addEventListener('click',quitGame);
+    document.getElementById('next-btn').addEventListener('click',function(){
+        document.getElementById('result-modal').classList.remove('active');
+        startGame(game.level+1);
+    });
+    document.getElementById('retry-btn').addEventListener('click',function(){
+        document.getElementById('result-modal').classList.remove('active');
+        startGame(game.level);
+    });
+    document.getElementById('exit-btn').addEventListener('click',quitGame);
+    
+    // 键盘
+    document.addEventListener('keydown',function(e){
+        if(!game.running||game.paused) return;
+        if(e.key==='ArrowLeft'||e.key==='a') switchLane(0);
+        else if(e.key==='ArrowRight'||e.key==='d') switchLane(1);
+        else if(e.key==='Escape') pauseGame();
+    });
+});
+</script>
+</body>
+</html>
